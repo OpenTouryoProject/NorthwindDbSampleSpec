@@ -2,11 +2,12 @@
 
 [実装の記録](../ImplementationNotes.md) / [決定記録：受注管理](../Decisions/Orders.md) / [イベント仕様書](../EventSpec/Orders.md)
 
-**実装入力ではない**（[読み方](../ImplementationNotes.md#読み方)）。記録した実装：OpenTouryoProject/VerifyCaTddForOT@4a4d362（ブランチ `verify`。2026-11-26）。
+**実装入力ではない**（[読み方](../ImplementationNotes.md#読み方)）。記録した実装：OpenTouryoProject/VerifyCaTddForOT@e44ae41（ブランチ `verify`。2026-12-02。OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 10 回目まで）。
 
 - ケース 1（MVC_Sample・net48）とケース 3（WebForms_Sample）は受注一覧（SC-ORD-01）だけを作った。ケース 2（MVC_Sample_Core・net10.0）は SC-ORD-01〜05 を作った。
-- B層（`Shared/Business/OrdTfBusiness.cs`）と SQL（`resource/Sql/OrdTf*`）は 3 つのケースで共用する。並べ替え（`EV-ORD-105`）はケース 2 だけ。
-- **まだ実装に入っていない決定**：DEC-ORD-24・66（決め直し）、DEC-ORD-27（決め直し。IMP-ORD-27 の実装は合わない）、DEC-ORD-44（補い）と DEC-ORD-73〜78・DEC-CMN-08（ページ番号の入力。2026-11-26 のレビューで決めた）。規約（OpenTouryoCodingAgentAssets の `cmn-framework.md`）の日付の入力（`<input type="date">`）も、まだ入っていない（この版は `type="text"`）。この版の実装は、商品マスタに無い明細を詳細・編集・帳票・出荷の内訳に出さず（`Products` と内部結合）、出荷済の受注も削除でき、在庫超過の警告をほかの行が超えていても消す（IMP-ORD-44）。直す回で、ここも直す。
+- B層（`Shared/Business/OrdTfBusiness.cs`）と SQL（`resource/Sql/OrdTf*`）は 3 つのケースで共用する。並べ替え（`EV-ORD-105`）とページ番号の入力（DEC-CMN-08）は、3 つのケースとも作った（ケース 1・3 は 10 回目）。
+- 2026-11-26 のレビューで決め直した・補った決定（DEC-ORD-24・27・44・66・73〜78、DEC-CMN-08）は、5 回目（受注管理の直し）で実装に入った。日付の入力（規約の `<input type="date">`）はケース 2 だけで、ケース 1・3 の受注一覧は文字の入力（`yyyy/MM/dd`）のまま（作者の判断）。
+- ケース 2 は、DEC-CMN-13（0 件でページ番号に Enter したときの 0 件の知らせ）をテストの期待にしていない（11 回目で足す予定）。
 
 ## 「定めない」とした決定の実装
 
@@ -33,7 +34,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | 対象 | [DEC-ORD-12](../Decisions/Orders.md#dec-ord-12-一覧の並べ替えで並べ替えた列の値が同じ行の並び) |
-| 実装 | どの列で並べ替えても、最後のキーを受注 ID の**降順**にする（昇順で並べ替えたときも降順）。ページが重ならず抜けないため。ケース 2 だけ |
+| 実装 | どの列で並べ替えても、最後のキーを受注 ID の**降順**にする（昇順で並べ替えたときも降順）。ページが重ならず抜けないため。ケース 1・2・3 で同じ（SQL を共用） |
 | 場所 | `resource/Sql/OrdTfSearch.xml`（`ORDER BY` の `SELECT name="SortKey"`） |
 | テスト | 期待にしていない |
 
@@ -42,9 +43,18 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | 対象 | [DEC-ORD-13](../Decisions/Orders.md#dec-ord-13-一覧の並べ替えで並べ替える列に-null-があるときの並び) |
-| 実装 | SQL Server の既定のまま：昇順で NULL が先頭、降順で末尾。ケース 2 だけ |
+| 実装 | SQL Server の既定のまま：昇順で NULL が先頭、降順で末尾。ケース 1・2・3 で同じ（SQL を共用） |
 | 場所 | `resource/Sql/OrdTfSearch.xml` |
 | テスト | 期待にしていない |
+
+### IMP-ORD-16 並べ替えで、現在の並べ替え列・方向の示し方
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-16](../Decisions/Orders.md#dec-ord-16-一覧の並べ替えで現在の並べ替え列方向を画面に示すか)（示す。形は実装に任せる） |
+| 実装 | ケース 2：見出しの `th` に `aria-sort`（`ascending`・`descending`）を付け、CSS の疑似要素で「▲」「▼」を見出しのボタンの後に出す。<br>ケース 1・3：見出しの `th` に `aria-sort` と強調の class `table-active` を付ける（矢印は出さない）。<br>どのケースも、見出しの文字には印を入れない |
+| 場所 | ケース 2：`MVC_Sample_Core/MVC_Sample/Views/OrdTf/Index.cshtml`（`AriaSort`）、ケース 1：`MVC_Sample/MVC_Sample/Views/OrdTf/Index.cshtml`、ケース 3：`WebForms_Sample/WebForms_Sample/Aspx/OrdTf/OrdTf.aspx.cs` |
+| テスト | `aria-sort` だけを期待にする（矢印・class は期待にしない） |
 
 ### IMP-ORD-18 受注詳細の顧客住所の区切り
 
@@ -68,10 +78,10 @@
 
 | 項目 | 内容 |
 | :--- | :--- |
-| 対象 | [DEC-ORD-27](../Decisions/Orders.md#dec-ord-27-状況の判定で出荷日と要求納期を時刻まで比べるか) |
-| 実装 | 出荷済：`出荷日 > 要求納期` を**時刻まで**比べる（同じ日でも出荷日の時刻が後なら納期遅延）。<br>未出荷：`要求納期 < 当日`（当日はアプリの日付の 0 時）。要求納期が当日なら、時刻があっても遅延にしない |
+| 対象 | [DEC-ORD-27](../Decisions/Orders.md#dec-ord-27-状況の判定で出荷日と要求納期を時刻まで比べるか)（4 回目の実装の時点では「定めない」。2026-11-26 に「日付の単位で比べる」に決め直した＝今は定めないではない） |
+| 実装 | 決め直しのとおり、日付の単位で比べる。出荷済：`出荷日の日付 > 要求納期の日付` なら納期遅延（同じ日は時刻に関係なく遅延にしない）。未出荷：`要求納期の日付 < 当日` なら納期遅延。<br>4 回目までの実装は、出荷済を時刻まで比べていた（5 回目で直した） |
 | 場所 | `Shared/Business/OrdTfBusiness.cs`（`JudgeStatus`） |
-| テスト | 期待にしていない（時刻の無いデータだけで確かめる） |
+| テスト | 決定のとおり期待にする（5 回目から） |
 
 ### IMP-ORD-30 受注詳細（登録・編集）の項目単位の検証の文言
 
@@ -131,10 +141,10 @@
 
 | 項目 | 内容 |
 | :--- | :--- |
-| 対象 | [DEC-ORD-44](../Decisions/Orders.md#dec-ord-44-在庫超過の警告の表示先)（この版の実装の時点では、複数の行が超えたときの出し方は定めない。2026-11-26 に「超える行が残る間は消さない」と補った＝この実装は合わない） |
-| 実装 | 共通メッセージ領域に「在庫数を超えています。」を 1 つだけ出す（行ごとには出さない）。<br>ある行を在庫以内に直すと、ほかの行がまだ超えていても警告が消える（行を変えるたびに、その行だけで判定するため） |
-| 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/Edit.cshtml`（`checkStock`・`MSG_STOCK`） |
-| テスト | 1 行が超えたときの警告だけを期待にする |
+| 対象 | [DEC-ORD-44](../Decisions/Orders.md#dec-ord-44-在庫超過の警告の表示先)（4 回目の実装の時点では、複数の行が超えたときの出し方は定めない。2026-11-26 に「超える行が残る間は消さない」と補った） |
+| 実装 | 共通メッセージ領域に「在庫数を超えています。」を 1 行だけ出す（行ごとには出さない）。数量・商品・行が変わるたびに全行で判定し、超える行が 1 行でも残る間は消さない（在庫が空の行は数えない）。<br>4 回目までの実装は、変えた行だけで判定し、ほかの行が超えていても消していた（5 回目で直した） |
+| 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/Edit.cshtml`（`refreshWarning`・`MSG_STOCK`） |
+| テスト | 補った決定のとおり期待にする（5 回目から） |
 
 ### IMP-ORD-47 保存する日付が 1753/01/01 より前のとき
 
@@ -217,6 +227,51 @@
 | 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/Report.cshtml` |
 | テスト | 期待にしていない（目で見る確認の対象） |
 
+### IMP-ORD-79 出荷ダイアログでの商品マスタに無い明細の警告
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-79](../Decisions/Orders.md#dec-ord-79-出荷ダイアログでの商品マスタに無い明細の警告) |
+| 実装 | 警告は出さない。内訳の行を DEC-ORD-77 のとおり出すだけ。<br>**確かめていない**（コードの読みだけ。出荷ダイアログのビューと script に警告の文言が無い） |
+| 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/Ship.cshtml` |
+| テスト | 期待にしていない |
+
+### IMP-ORD-80 出荷済で版も古い受注の削除のエラー
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-80](../Decisions/Orders.md#dec-ord-80-出荷済で版も古い受注の削除のエラー) |
+| 実装 | 出荷済の検査を先に行う：削除のトランザクションの中で、受注の `ShippedDate` を更新ロック付きで読み、出荷済なら `ERR-BIZ`「出荷済の受注は削除できません。」。版（RowVersion）の検査は、その後の受注の削除（0 件なら `ERR-CONFLICT`）。両方に当たると `ERR-BIZ` になる |
+| 場所 | `Shared/Business/OrdTfBusiness.cs`（`UOC_OrdTfDelete`）、`resource/Sql/OrdTfLockOrderShipped.sql` |
+| テスト | 期待にしていない |
+
+### IMP-ORD-82 商品マスタに無い明細の警告の重なり
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-82](../Decisions/Orders.md#dec-ord-82-商品マスタに無い明細の警告の重なりと消す時機) (a)・(c)（(b) は決定がある） |
+| 実装 | (a) 保存の完了後の受注詳細：完了メッセージ（情報）と警告の両方を、1 件 1 行で出す（サーバの行の後に警告を足す）。<br>(c) 編集：在庫超過の警告と両方を、種類ごとに 1 行で出す。<br>どちらも、規約「画面共通」の「同時に当たるメッセージをすべて出す」（6 回目）に合わせた作り |
+| 場所 | (a)：`MVC_Sample_Core/MVC_Sample/Views/OrdTf/Detail.cshtml`、(c)：`Edit.cshtml`（`refreshWarning`） |
+| テスト | 期待にしていない |
+
+### IMP-ORD-84 画面の script が出す重複のエラーを消す時機
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-84](../Decisions/Orders.md#dec-ord-84-編集で画面の-script-が出す重複のエラーと出ている警告が重なるとき)（エラーを消す時機は定めない） |
+| 実装 | 重複しない商品を選んだとき（どの行でも）に、重複のエラーの行を消す。警告の行はそのまま。**確かめていない**（コードの読みだけ） |
+| 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/Edit.cshtml`（`MSG_DUP`・`dropRow('dup')`） |
+| テスト | 重複の選択の直後だけを期待にする |
+
+### IMP-ORD-85 出荷ダイアログの送信中の 2 回目の止め方
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | [DEC-ORD-85](../Decisions/Orders.md#dec-ord-85-出荷ダイアログの確定取消ajaxの送信中にもう一度押したとき)（止め方・処理中の表示は実装に任せる） |
+| 実装 | script に送信中の印（`sending`）を持ち、印がある間は確定・取消のボタンを押しても送らない。ボタンは無効にせず、処理中の表示も出さない（押しても反応が無いように見える）。応答で画面が移らないとき（エラーで中身が差し替わる・通信の失敗）に印を戻す |
+| 場所 | `MVC_Sample_Core/MVC_Sample/wwwroot/js/app/ordtf-ship.js`（`post`） |
+| テスト | 送信が 1 件であることだけを期待にする |
+
 ## 仕様の問いにしなかった実装の決定
 
 ### IMP-ORD-X01 メッセージ ID
@@ -224,7 +279,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | 対象 | [DEC-CMN-01](../Decisions/Common.md#dec-cmn-01-メッセージの定め方)・IMP-CMN-01 |
-| 実装 | `ORDTF001` 受注日の形式（一覧）・`ORDTF002` 受注日の前後関係（一覧）・`ORDTF003` `ERR-NOTFOUND`・`ORDTF004` `ERR-CONFLICT`・`ORDTF005` 出荷済は編集できない・`ORDTF006` 保存・出荷の検証の違反（文言は最初の違反）・`ORDTF007` 在庫不足・`ORDTF008` 出荷されていない受注の取消 |
+| 実装 | `ORDTF001` 受注日の形式（一覧）・`ORDTF002` 受注日の前後関係（一覧）・`ORDTF003` `ERR-NOTFOUND`・`ORDTF004` `ERR-CONFLICT`・`ORDTF005` 出荷済は編集できない・`ORDTF006` 保存・出荷の検証の違反（文言は最初の違反）・`ORDTF007` 在庫不足・`ORDTF008` 出荷されていない受注の取消・`ORDTF009` 出荷済の受注は削除できない |
 | 場所 | `Shared/Business/OrdTfBusiness.cs`（`MsgId*`） |
 | テスト | 期待にしていない |
 
@@ -251,7 +306,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | 対象 | 確認ダイアログ・メッセージの種類・出荷ダイアログ・印刷 |
-| 実装 | ・確認ダイアログ：ブラウザの `window.confirm`（削除・出荷の取消・出荷先の上書き・編集のキャンセル）。<br>・メッセージの種類：class で区別する（エラー `text-danger`・警告 `text-warning`・情報 `text-info`）。<br>・出荷ダイアログ：元の画面に重ねる部分ビュー。確定・取消は POST（`ValidateAntiForgeryToken`）。<br>・印刷の除外：帳票のビューの中の `@media print`（共通のレイアウト・CSS は変えない）。印刷は `window.print` を呼ぶだけ |
+| 実装 | ・確認ダイアログ：ブラウザの `window.confirm`（削除・出荷の取消・出荷先の上書き・編集のキャンセル）。<br>・メッセージの種類：class で区別する（エラー `text-danger`・警告 `text-warning`・情報 `text-info`）。共通メッセージ領域は 1 件 1 行（部分ビュー `_OrdTfMessages.cshtml`。6 回目から。ケース 1・3 の受注一覧も 8 回目から 1 件 1 行）。<br>・多重クリックの抑止：フォームの送信は `onsubmit = "return Fx_OnSubmit();"`（日付の検証のある受注一覧・編集は、検証の後に呼び、`false` なら送信を止める）。出荷ダイアログ（Ajax）は IMP-ORD-85。ケース 1 の受注一覧も同じ。ケース 3 は `FxDoubleTransmissionCheck` が on で、基底クラスが付ける。<br>・出荷ダイアログ：元の画面に重ねる部分ビュー。確定・取消は POST（`ValidateAntiForgeryToken`）。<br>・印刷の除外：帳票のビューの中の `@media print`（共通のレイアウト・CSS は変えない）。印刷は `window.print` を呼ぶだけ |
 | 場所 | `MVC_Sample_Core/MVC_Sample/Views/OrdTf/*.cshtml`、`MVC_Sample_Core/MVC_Sample/wwwroot/js/app/ordtf-ship.js`（出荷ダイアログ） |
 | テスト | 確認が出ること・class の区別・印刷の媒体で消えることを期待にする（文言は仕様が決めたものだけ） |
 
