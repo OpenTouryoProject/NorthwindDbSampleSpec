@@ -1107,3 +1107,15 @@
 | 理由 | 保存はコミットされているので、成功を伝えないと利用者が誤解する。DEC-ORD-91（出荷の確定・取消の後）と理由が同じで、そろえる |
 | 決めた日 | 2026-12-06 |
 | 出どころ | 出荷ステータス更新ダイアログのケース 1・3（OrdTfShipCase13）の Green（MVC_Sample）のレビューで決めた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 19 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
+
+## DEC-ORD-93 編集の保存が ERR-CONFLICT になり、最新の再表示の前に受注が消えていたときのメッセージ
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | `EV-ORD-308` 手順 4-2、`EV-ORD-301` 手順 3-1、`ERR-CONFLICT`・`ERR-NOTFOUND`、DEC-ORD-34・87・92、規約（VerifyCaTddForOT の `cmn-framework.md`「画面共通」の同時に当たるメッセージ） |
+| 問い | 受注詳細（編集）の保存が `ERR-CONFLICT` になり、最新を再表示する前に別の利用者が受注を消していて、再表示が `ERR-NOTFOUND` で一覧へ戻るとき、戻った一覧に `ERR-CONFLICT` も出すか |
+| 選択肢 | 1. 両方出す（`ERR-NOTFOUND` と `ERR-CONFLICT` のエラー 2 行） ／ 2. `ERR-NOTFOUND` だけ ／ 3. 定めない |
+| 決定 | 1。戻った一覧の共通メッセージ領域に、`ERR-NOTFOUND` と `ERR-CONFLICT` のエラー 2 行を出す（順は問わない） |
+| 理由 | 規約の「同時に当たるメッセージをすべて出す」がそのまま当たる。DEC-ORD-87（再表示のときに出荷済だった）の理由「入力が捨てられた理由（競合）は利用者に当たる」が、受注が消えていた場合にも同じく当たる。`ERR-NOTFOUND` だけにする例外の理由は無い |
+| 決めた日 | 2026-12-07 |
+| 出どころ | 出荷ダイアログの申し送りの片付け（OrdTfShipFollowup）のテスト仕様（MVC_Sample）で決めた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 20 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
