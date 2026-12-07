@@ -1131,3 +1131,15 @@
 | 理由 | DEC-ORD-93 の理由「入力が捨てられた理由（競合）は利用者に当たる」がそのまま当たり、見え方が DEC-ORD-93 とそろう。出荷済のエラー（編集できない理由）は、受注が無いので当たらず、出すと食い違う 2 つの事実を見せる |
 | 決めた日 | 2026-12-07 |
 | 出どころ | 出荷ダイアログの申し送りの片付け（OrdTfShipFollowup）のテスト仕様（WebForms_Sample）で決めた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 20 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
+
+## DEC-ORD-95 詳細の「編集」で出荷済と分かったが、受注詳細の表示で受注が消えていたときのメッセージ
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | `EV-ORD-202` 手順 1、`EV-ORD-201` 手順 1、`ERR-BIZ`・`ERR-NOTFOUND`、DEC-ORD-28・94、規約（VerifyCaTddForOT の `cmn-framework.md`「画面共通」の同時に当たるメッセージ） |
+| 問い | 受注詳細の「編集」で出荷済と分かり、出荷済のエラーを持たせて詳細を表示し直す作りで、詳細の表示の前に受注が消えていて `ERR-NOTFOUND` で一覧へ戻るとき、一覧に何を出すか |
+| 選択肢 | 1. `ERR-NOTFOUND` の 1 行だけ（出荷済のエラーは出さない） ／ 2. `ERR-NOTFOUND` と出荷済の 2 行 ／ 3. 定めない |
+| 決定 | 1。DEC-ORD-94 の (ii) と同じく、戻った一覧に `ERR-NOTFOUND` の 1 行だけを出す |
+| 理由 | DEC-ORD-94 の理由「出荷済のエラー（編集できない理由）は、受注が無いので当たらず、出すと食い違う 2 つの事実を見せる」がそのまま当たる。詳細へ出荷済のエラーを運ぶ経路の扱いがそろう |
+| 決めた日 | 2026-12-07 |
+| 出どころ | 詳細へ運んだエラーの片付け（OrdTfMsgCarry）のテスト仕様（MVC_Sample）で決めた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 21 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
