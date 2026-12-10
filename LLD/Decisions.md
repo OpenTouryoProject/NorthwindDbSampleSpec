@@ -17,8 +17,8 @@
 
 | ファイル | 対象 | 件数 |
 | :--- | :--- | ---: |
-| [Common.md](./Decisions/Common.md) | `DEC-CMN-*`（全モジュールに効く決定。共通仕様を補う） | 13 |
-| [Orders.md](./Decisions/Orders.md) | `DEC-ORD-*`（受注管理） | 85 |
+| [Common.md](./Decisions/Common.md) | `DEC-CMN-*`（全モジュールに効く決定。共通仕様を補う） | 17 |
+| [Orders.md](./Decisions/Orders.md) | `DEC-ORD-*`（受注管理） | 102 |
 
 ## 記載項目
 
