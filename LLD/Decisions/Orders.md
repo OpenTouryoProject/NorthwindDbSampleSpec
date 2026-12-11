@@ -1251,3 +1251,15 @@
 | 理由 | DEC-ORD-23・96 の理由（表示と保持しているページ番号が食い違わない・いた位置に一番近いページ。DEC-ORD-06 の理由は移動の手段によらず当てはまる）は、`ERR-NOTFOUND` の戻りにもそのまま当たり、この戻りだけを別にする理由が無い。1 ページ目は DEC-ORD-06 で退けた形（いた位置から離れすぎる）で、削除の完了（DEC-ORD-23）と戻り方が食い違う |
 | 決めた日 | 2026-12-11 |
 | 出どころ | 受注詳細・ケース 5（OrdTfDetailCase5）のテスト仕様（WSClientWin_sample）で決めた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 32 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
+
+## DEC-ORD-105 削除が ERR-CONFLICT・出荷済で止まり、最新の読み直しで受注が消えていたときのメッセージ
+
+| 項目 | 内容 |
+| :--- | :--- |
+| 対象 | `EV-ORD-203` 手順 4（`ERR-CONFLICT`・`ERR-NOTFOUND`）、共通仕様 7 節、DEC-ORD-28・78・81・93・94・95・102 |
+| 問い | 削除が (i) `ERR-CONFLICT` で、または (ii) 出荷済の `ERR-BIZ`（DEC-ORD-78）で止まり、受注詳細を最新に読み直す（DEC-ORD-81）前に別の利用者が受注を消していて、読み直しが `ERR-NOTFOUND` で一覧へ戻るとき（DEC-ORD-28）、戻った一覧に何を出すか。編集の保存の同じ形は DEC-ORD-93・94・95・102 が決めているが、削除は決めていない |
+| 選択肢 | 1. 編集とそろえる：(i) は `ERR-NOTFOUND` と `ERR-CONFLICT` の 2 行、(ii) は `ERR-NOTFOUND` の 1 行 ／ 2. どちらも `ERR-NOTFOUND` の 1 行だけ ／ 3. 定めない |
+| 決定 | 1。戻った一覧の共通メッセージ領域に、(i) は `ERR-NOTFOUND` と `ERR-CONFLICT` のエラー 2 行（順は問わない）、(ii) は `ERR-NOTFOUND` の 1 行を出す。出荷済のエラーは出さない |
+| 理由 | DEC-ORD-93 の理由（他の更新とぶつかった事実と、受注がもう無い事実は別で、両方を知らせる）は、操作が削除でもそのまま当たる。(ii) は DEC-ORD-94 (ii)・95・102 の理由（出荷済のエラーは受注が無いので当たらず、出すと食い違う 2 つの事実を見せる）がそのまま当たる。2 は (i) で編集と食い違う |
+| 決めた日 | 2026-12-11 |
+| 出どころ | 受注詳細・ケース 5（OrdTfDetailCase5）の Green のレビュー（WSClientWin_sample）で見つけた（OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 32 回目）。決めた者：代行（a8772828-a0e0-485e-986e-b14dbaee1177・claude-opus-5-5） |
